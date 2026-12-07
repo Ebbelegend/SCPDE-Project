@@ -1,20 +1,32 @@
-
 from grid import MACGrid
+from operators import convection_u, convection_v
 
-# Create a small 4 x 3 grid
-grid = MACGrid(L=1.0, H=1.0, Nx=4, Ny=3)
+import numpy as np
+
+# Use a slightly larger grid for the convection test
+grid = MACGrid(L=1.0, H=1.0, Nx=6, Ny=5)
 
 u, v, p = grid.create_fields()
 
-print("Grid spacing:")
-print("dx:", grid.dx)
-print("dy:", grid.dy)
+# Set constant velocities
+u[:] = 2.0
+v[:] = 3.0
 
-print("\nArray dimensions:")
-print("Pressure:", p.shape)
-print("Horizontal velocity:", u.shape)
-print("Vertical velocity:", v.shape)
+conv_u = convection_u(u, v, grid.dx, grid.dy)
+conv_v = convection_v(u, v, grid.dx, grid.dy)
 
-print("\nCoordinate dimensions:")
-print("Pressure x coordinates:", grid.xc)
-print("Pressure y coordinates:", grid.yc)
+print("u shape:", u.shape)
+print("v shape:", v.shape)
+
+print("\nHorizontal convection shape:", conv_u.shape)
+print("Vertical convection shape:", conv_v.shape)
+
+print("\nHorizontal convection:")
+print(conv_u)
+
+print("\nVertical convection:")
+print(conv_v)
+
+print("\nExpected values: 0.0")
+print("Maximum horizontal magnitude:", np.max(np.abs(conv_u)))
+print("Maximum vertical magnitude:", np.max(np.abs(conv_v)))
