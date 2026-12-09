@@ -10,7 +10,8 @@ from operators import (
     convection_terms,
 )
 from benchmarks.cavity import apply_cavity_boundary_conditions
-
+from solver import predict_velocity, projection_step
+from poisson import build_poisson_matrix, solve_poisson
 
 @pytest.fixture
 def grid():
@@ -90,3 +91,159 @@ def test_convection_of_stationary_velocity_is_zero(grid):
 
     assert np.allclose(conv_u, 0.0)
     assert np.allclose(conv_v, 0.0)
+
+
+def test_predictor_includes_pressure_gradient(grid):
+    u, v, p = grid.create_fields()
+
+    X, Y = np.meshgrid(grid.xc, grid.yc)
+    p = 2 * X + 3 * Y
+
+    ghosts = apply_cavity_boundary_conditions(
+        u, v, lid_velocity=0.0
+    )
+
+    u_star, v_star = predict_velocity(
+        u, v, p,
+        nu=0.0,
+        dt=0.001,
+        dx=grid.dx,
+        dy=grid.dy,
+        ghosts=ghosts
+    )
+
+    assert np.allclose(u_star[:, 1:-1], -0.002)
+    assert np.allclose(v_star[1:-1, :], -0.003)
+
+
+def test_complete_projection_step(grid):
+    u, v, p = grid.create_fields()
+
+    ghosts = apply_cavity_boundary_conditions(
+        u, v, lid_velocity=1.0
+    )
+
+    u_new, v_new, p_new, phi, div_before, div_after = (
+        projection_step(
+            u, v, p,
+            nu=0.004,
+            dt=0.001,
+            dx=grid.dx,
+            dy=grid.dy,
+            ghosts=ghosts
+        )
+    )
+
+    assert u_new.shape == (5, 7)
+    assert v_new.shape == (6, 6)
+    assert p_new.shape == (5, 6)
+
+    assert np.all(np.isfinite(u_new))
+    assert np.all(np.isfinite(v_new))
+    assert np.all(np.isfinite(p_new))
+    assert np.all(np.isfinite(phi))
+
+
+def test_projection_reduces_divergence(grid):
+    u, v, p = grid.create_fields()
+
+    ghosts = apply_cavity_boundary_conditions(
+        u, v, lid_velocity=1.0
+    )
+
+    _, _, _, _, div_before, div_after = projection_step(
+        u, v, p,
+        nu=0.004,
+        dt=0.001,
+        dx=grid.dx,
+        dy=grid.dy,
+        ghosts=ghosts
+    )
+
+    assert np.max(np.abs(div_before)) > 0
+    assert np.max(np.abs(div_after)) < 1e-10
+
+
+def test_projection_preserves_normal_wall_velocities(grid):
+    u, v, p = grid.create_fields()
+
+    ghosts = apply_cavity_boundary_conditions(
+        u, v, lid_velocity=1.0
+    )
+
+    u_new, v_new, *_ = projection_step(
+        u, v, p,
+        nu=0.004,
+        dt=0.001,
+        dx=grid.dx,
+        dy=grid.dy,
+        ghosts=ghosts
+    )
+
+    assert np.allclose(u_new[:, 0], 0.0)
+    assert np.allclose(u_new[:, -1], 0.0)
+    assert np.allclose(v_new[0, :], 0.0)
+    assert np.allclose(v_new[-1, :], 0.0)
+
+
+def test_poisson_solver_recovers_known_solution(grid):
+    A = build_poisson_matrix(
+        grid.Nx, grid.Ny, grid.dx, grid.dy
+    )
+
+    # Create a known pressure-correction field.
+    exact_phi = np.arange(
+        grid.Nx * grid.Ny, dtype=float
+    ).reshape(grid.Ny, grid.Nx)
+
+    # Pin the reference cell to zero.
+    exact_phi[0, 0] = 0.0
+
+    # Generate an RHS from the known solution.
+    rhs = (A @ exact_phi.ravel()).reshape(
+        grid.Ny, grid.Nx
+    )
+
+    # Solve the Poisson equation.
+    computed_phi = solve_poisson(
+        rhs, grid.Nx, grid.Ny, grid.dx, grid.dy
+    )
+
+    # Calculate the residual.
+    residual = A @ computed_phi.ravel() - rhs.ravel()
+
+    assert np.allclose(computed_phi, exact_phi, atol=1e-10)
+    assert np.max(np.abs(residual)) < 1e-10
+    assert computed_phi[0, 0] == pytest.approx(0.0)
+
+
+def test_projection_poisson_residual(grid):
+    u, v, p = grid.create_fields()
+
+    ghosts = apply_cavity_boundary_conditions(
+        u, v, lid_velocity=1.0
+    )
+
+    dt = 0.001
+
+    _, _, _, phi, div_before, div_after = projection_step(
+        u, v, p,
+        nu=0.004,
+        dt=dt,
+        dx=grid.dx,
+        dy=grid.dy,
+        ghosts=ghosts
+    )
+
+    A = build_poisson_matrix(
+        grid.Nx, grid.Ny, grid.dx, grid.dy
+    )
+
+    rhs = (div_before / dt).ravel()
+    residual = A @ phi.ravel() - rhs
+
+    # Ignore the pinned reference-cell equation.
+    assert np.max(np.abs(residual[1:])) < 1e-10
+    assert np.max(np.abs(div_after)) < 1e-10
+
+
