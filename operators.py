@@ -131,3 +131,92 @@ def convection_v(u, v, dx, dy):
     v_center = v[1:-1, 1:-1]
 
     return u_at_v * dv_dx + v_center * dv_dy
+
+
+def velocity_laplacians(u, v, dx, dy, ghosts):
+    """
+    Calculate velocity Laplacians at all interior MAC velocity locations.
+
+    ghosts contains:
+        u_bottom, u_top, v_left, v_right
+    """
+    if dx <= 0 or dy <= 0:
+        raise ValueError("Grid spacing must be positive.")
+
+    u_bottom, u_top, v_left, v_right = ghosts
+
+    # Extend u with ghost rows at the bottom and top
+    u_ext = np.zeros((u.shape[0] + 2, u.shape[1]))
+    u_ext[1:-1, :] = u
+    u_ext[0, :] = u_bottom
+    u_ext[-1, :] = u_top
+
+    # Laplacian of u at all interior horizontal velocity faces
+    lap_u = (
+        (u[:, 2:] - 2 * u[:, 1:-1] + u[:, :-2]) / dx**2
+        + (u_ext[2:, 1:-1] - 2 * u[:, 1:-1]
+           + u_ext[:-2, 1:-1]) / dy**2
+    )
+
+    # Extend v with ghost columns at the left and right
+    v_ext = np.zeros((v.shape[0], v.shape[1] + 2))
+    v_ext[:, 1:-1] = v
+    v_ext[:, 0] = v_left
+    v_ext[:, -1] = v_right
+
+    # Laplacian of v at all interior vertical velocity faces
+    lap_v = (
+        (v[2:, :] - 2 * v[1:-1, :] + v[:-2, :]) / dy**2
+        + (v_ext[1:-1, 2:] - 2 * v_ext[1:-1, 1:-1]
+           + v_ext[1:-1, :-2]) / dx**2
+    )
+
+    return lap_u, lap_v
+
+
+def convection_terms(u, v, dx, dy, ghosts):
+    """
+    Calculate convective terms at all interior MAC velocity locations.
+
+    Uses central differences and four-point interpolation.
+    """
+    if dx <= 0 or dy <= 0:
+        raise ValueError("Grid spacing must be positive.")
+
+    u_bottom, u_top, v_left, v_right = ghosts
+
+    # Extend u with bottom and top ghost rows
+    u_ext = np.zeros((u.shape[0] + 2, u.shape[1]))
+    u_ext[1:-1, :] = u
+    u_ext[0, :] = u_bottom
+    u_ext[-1, :] = u_top
+
+    # Extend v with left and right ghost columns
+    v_ext = np.zeros((v.shape[0], v.shape[1] + 2))
+    v_ext[:, 1:-1] = v
+    v_ext[:, 0] = v_left
+    v_ext[:, -1] = v_right
+
+    # Horizontal velocity convection
+    du_dx = (u[:, 2:] - u[:, :-2]) / (2 * dx)
+    du_dy = (u_ext[2:, 1:-1] - u_ext[:-2, 1:-1]) / (2 * dy)
+
+    v_at_u = 0.25 * (
+        v[:-1, :-1] + v[:-1, 1:]
+        + v[1:, :-1] + v[1:, 1:]
+    )
+
+    conv_u = u[:, 1:-1] * du_dx + v_at_u * du_dy
+
+    # Vertical velocity convection
+    dv_dx = (v_ext[1:-1, 2:] - v_ext[1:-1, :-2]) / (2 * dx)
+    dv_dy = (v[2:, :] - v[:-2, :]) / (2 * dy)
+
+    u_at_v = 0.25 * (
+        u[:-1, :-1] + u[:-1, 1:]
+        + u[1:, :-1] + u[1:, 1:]
+    )
+
+    conv_v = u_at_v * dv_dx + v[1:-1, :] * dv_dy
+
+    return conv_u, conv_v

@@ -1,0 +1,17 @@
+Lid-driven cavity: first projection step
+
+Grid: 6 x 5
+Domain: [0,1] x [0,1]
+Reynolds number: 250
+Kinematic viscosity: 0.004
+Lid velocity: 1.0
+Time step: 0.001
+
+Maximum divergence before projection: 0.0012
+Maximum divergence after projection: 1.2265037076242269e-18
+
+Maximum corrected horizontal velocity: 0.0001224367523388729
+Maximum corrected vertical velocity: 9.91817294549641e-05
+
+Pressure correction finite: True
+Normal wall velocities zero: True

@@ -1,0 +1,56 @@
+Step 100: max divergence = 5.551115e-17, max velocity change over 100 steps = 6.035228e-02, relative change = 1.000000e+00
+Step 200: max divergence = 1.110223e-16, max velocity change over 100 steps = 5.404405e-02, relative change = 4.737888e-01
+Step 300: max divergence = 2.151057e-16, max velocity change over 100 steps = 4.849845e-02, relative change = 2.984967e-01
+Step 400: max divergence = 1.665335e-16, max velocity change over 100 steps = 4.402305e-02, relative change = 2.141766e-01
+Step 500: max divergence = 2.220446e-16, max velocity change over 100 steps = 4.005131e-02, relative change = 1.644398e-01
+Step 600: max divergence = 3.330669e-16, max velocity change over 100 steps = 3.677060e-02, relative change = 1.319906e-01
+Step 700: max divergence = 4.163336e-16, max velocity change over 100 steps = 3.339448e-02, relative change = 1.077600e-01
+Step 800: max divergence = 4.857226e-16, max velocity change over 100 steps = 2.995626e-02, relative change = 8.881098e-02
+Step 900: max divergence = 4.440892e-16, max velocity change over 100 steps = 2.699481e-02, relative change = 7.476828e-02
+Step 1000: max divergence = 4.440892e-16, max velocity change over 100 steps = 2.497166e-02, relative change = 6.547204e-02
+Step 1100: max divergence = 4.440892e-16, max velocity change over 100 steps = 2.367341e-02, relative change = 5.904541e-02
+Step 1200: max divergence = 2.532696e-16, max velocity change over 100 steps = 2.294132e-02, relative change = 5.492797e-02
+Step 1300: max divergence = 3.955170e-16, max velocity change over 100 steps = 2.201058e-02, relative change = 5.100673e-02
+Step 1400: max divergence = 4.440892e-16, max velocity change over 100 steps = 2.091035e-02, relative change = 4.722322e-02
+Step 1500: max divergence = 8.985868e-16, max velocity change over 100 steps = 1.967530e-02, relative change = 4.354935e-02
+Step 1600: max divergence = 4.128642e-16, max velocity change over 100 steps = 1.834283e-02, relative change = 3.997768e-02
+Step 1700: max divergence = 8.881784e-16, max velocity change over 100 steps = 1.695052e-02, relative change = 3.651443e-02
+Step 1800: max divergence = 8.881784e-16, max velocity change over 100 steps = 1.553395e-02, relative change = 3.317417e-02
+Step 1900: max divergence = 8.881784e-16, max velocity change over 100 steps = 1.412513e-02, relative change = 2.997558e-02
+Step 2000: max divergence = 8.881784e-16, max velocity change over 100 steps = 1.275136e-02, relative change = 2.693824e-02
+Step 2100: max divergence = 4.718448e-16, max velocity change over 100 steps = 1.143470e-02, relative change = 2.408015e-02
+Step 2200: max divergence = 3.885781e-16, max velocity change over 100 steps = 1.054650e-02, relative change = 2.216101e-02
+Step 2300: max divergence = 8.881784e-16, max velocity change over 100 steps = 9.999405e-03, relative change = 2.096997e-02
+Step 2400: max divergence = 3.330669e-16, max velocity change over 100 steps = 9.433807e-03, relative change = 1.971273e-02
+Step 2500: max divergence = 4.683753e-16, max velocity change over 100 steps = 8.859874e-03, relative change = 1.845830e-02
+Step 2600: max divergence = 3.330669e-16, max velocity change over 100 steps = 8.286930e-03, relative change = 1.722237e-02
+Step 2700: max divergence = 8.881784e-16, max velocity change over 100 steps = 7.723195e-03, relative change = 1.601874e-02
+Step 2800: max divergence = 3.330669e-16, max velocity change over 100 steps = 7.175616e-03, relative change = 1.481581e-02
+Step 2900: max divergence = 4.440892e-16, max velocity change over 100 steps = 6.649788e-03, relative change = 1.361639e-02
+Step 3000: max divergence = 8.881784e-16, max velocity change over 100 steps = 6.149958e-03, relative change = 1.250303e-02
+Step 3100: max divergence = 8.881784e-16, max velocity change over 100 steps = 5.679086e-03, relative change = 1.147470e-02
+Step 3200: max divergence = 4.440892e-16, max velocity change over 100 steps = 5.238962e-03, relative change = 1.052924e-02
+Step 3300: max divergence = 4.440892e-16, max velocity change over 100 steps = 4.830346e-03, relative change = 9.663521e-03
+Step 3400: max divergence = 8.881784e-16, max velocity change over 100 steps = 4.453143e-03, relative change = 8.873595e-03
+Step 3500: max divergence = 8.881784e-16, max velocity change over 100 steps = 4.175714e-03, relative change = 8.292218e-03
+Step 3600: max divergence = 4.996004e-16, max velocity change over 100 steps = 4.030705e-03, relative change = 7.980419e-03
+Step 3700: max divergence = 8.881784e-16, max velocity change over 100 steps = 3.876768e-03, relative change = 7.655757e-03
+Step 3800: max divergence = 5.551115e-16, max velocity change over 100 steps = 3.717224e-03, relative change = 7.324114e-03
+Step 3900: max divergence = 6.661338e-16, max velocity change over 100 steps = 3.578161e-03, relative change = 7.036198e-03
+Step 4000: max divergence = 8.881784e-16, max velocity change over 100 steps = 3.444322e-03, relative change = 6.761293e-03
+Step 4100: max divergence = 8.881784e-16, max velocity change over 100 steps = 3.309337e-03, relative change = 6.486430e-03
+Step 4200: max divergence = 6.661338e-16, max velocity change over 100 steps = 3.174795e-03, relative change = 6.214374e-03
+Step 4300: max divergence = 5.551115e-16, max velocity change over 100 steps = 3.041938e-03, relative change = 5.947252e-03
+Step 4400: max divergence = 5.065393e-16, max velocity change over 100 steps = 2.911707e-03, relative change = 5.686644e-03
+Step 4500: max divergence = 4.440892e-16, max velocity change over 100 steps = 2.784787e-03, relative change = 5.433668e-03
+Step 4600: max divergence = 3.330669e-16, max velocity change over 100 steps = 2.661656e-03, relative change = 5.189071e-03
+Step 4700: max divergence = 3.330669e-16, max velocity change over 100 steps = 2.542630e-03, relative change = 4.953309e-03
+Step 4800: max divergence = 6.401130e-16, max velocity change over 100 steps = 2.427899e-03, relative change = 4.726622e-03
+Step 4900: max divergence = 6.661338e-16, max velocity change over 100 steps = 2.317563e-03, relative change = 4.509091e-03
+Step 5000: max divergence = 5.551115e-16, max velocity change over 100 steps = 2.211655e-03, relative change = 4.300687e-03
+
+Simulation finished.
+Final maximum divergence: 5.551115123125783e-16
+Maximum horizontal velocity: 0.4891497042585827
+Maximum vertical velocity: 0.5142562399020634
+All velocities finite: True

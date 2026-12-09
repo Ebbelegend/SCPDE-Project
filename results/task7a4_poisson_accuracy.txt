@@ -1,0 +1,20 @@
+Grid: 20 x 16
+Maximum divergence before: 30.456377871280303
+
+Results:
+---------------------------------------------------------------------------
+
+Tolerance: 0.01
+CG solver info: 0
+Maximum divergence after: 0.39924962192675695
+Poisson residual L2 norm: 18477.901199609918
+
+Tolerance: 0.0001
+CG solver info: 0
+Maximum divergence after: 0.0026604453132863526
+Poisson residual L2 norm: 168.31869916979105
+
+Tolerance: 1e-08
+CG solver info: 0
+Maximum divergence after: 2.6838915490046134e-07
+Poisson residual L2 norm: 0.014400432217785041
