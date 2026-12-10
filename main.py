@@ -1,103 +1,130 @@
 
+import os
 import numpy as np
 
 from grid import MACGrid
-from benchmarks.cavity import (
-    apply_cavity_boundary_conditions,
-    cavity_predict_velocity,
-    cavity_project_velocity
+from benchmarks.channel import (
+    apply_channel_boundary_conditions,
+    channel_step
 )
 
 # Physical parameters
-L = 1.0
+L = 4.0
 H = 1.0
-U = 1.0
-Re = 250.0
-nu = U * L / Re
+Umax = 1.0
+nu = 0.01
 rho = 1.0
+p_out = 0.0
 
 # Grid parameters
-Nx = 10
-Ny = 10
+Nx = 40
+Ny = 20
 
 # Time parameters
-dt = 0.0005
-num_steps = 10000
+dt = 0.0001
+num_steps = 50000
 
-# Create grid and initialise fields
+# Outlet experiment
+outlet_mode = "linear_extrapolation"
+
+# Create grid
 grid = MACGrid(L=L, H=H, Nx=Nx, Ny=Ny)
 u, v, p = grid.create_fields()
 
-max_divergence = 0.0
+# Initialise velocity
+y = grid.yc
+initial_profile = (
+    4.0 * Umax * (y / H) * (1.0 - y / H)
+)
 
-print(f"Grid: {Nx} x {Ny}")
-print(f"Reynolds number: {Re}")
-print(f"Viscosity: {nu}")
+u[:, :] = initial_profile[:, None]
+
+apply_channel_boundary_conditions(
+    u, v, grid.dy, H, Umax,
+    outlet_mode=outlet_mode
+)
+
+os.makedirs("results", exist_ok=True)
+
+print(f"Channel grid: {Nx} x {Ny}")
+print(f"Outlet treatment: {outlet_mode}")
 print(f"Time step: {dt}")
 print(f"Number of steps: {num_steps}")
+print(f"Final simulation time: {dt * num_steps}")
 print()
+
 previous_u = u.copy()
 previous_v = v.copy()
+
 # Time integration
 for step in range(1, num_steps + 1):
 
-    ghosts = apply_cavity_boundary_conditions(u, v, U)
+    ghosts = apply_channel_boundary_conditions(
+        u, v, grid.dy, H, Umax,
+        outlet_mode=outlet_mode
+    )
 
-    u_star, v_star = cavity_predict_velocity(
+    (
+        u_new, v_new, p_new,
+        phi, div_before, div_after
+    ) = channel_step(
         u, v, p, nu, dt,
-        grid.dx, grid.dy,
-        lid_velocity=U,
-        rho=rho
+        grid.dx, grid.dy, ghosts,
+        H=H, Umax=Umax,
+        rho=rho, p_out=p_out,
+        outlet_mode=outlet_mode
     )
-
-    u_new, v_new, phi, div_before, div_after = (
-        cavity_project_velocity(
-            u_star, v_star, dt,
-            grid.dx, grid.dy
-        )
-    )
-
-    p_new = p + phi
 
     u, v, p = u_new, v_new, p_new
 
-    max_divergence = np.max(np.abs(div_after))
+    if step % 5000 == 0:
 
-    if step % 100 == 0:
-        change_u = np.linalg.norm(u - previous_u)
-        change_v = np.linalg.norm(v - previous_v)
-
-        current_norm = np.sqrt(
-            np.linalg.norm(u)**2 + np.linalg.norm(v)**2
+        change = np.sqrt(
+            np.linalg.norm(u - previous_u)**2
+            + np.linalg.norm(v - previous_v)**2
         )
 
-        previous_norm = np.sqrt(
-            np.linalg.norm(previous_u)**2
-            + np.linalg.norm(previous_v)**2
+        velocity_norm = np.sqrt(
+            np.linalg.norm(u)**2
+            + np.linalg.norm(v)**2
         )
 
-        relative_change = np.sqrt(
-            change_u**2 + change_v**2
-        ) / max(current_norm, 1e-14)
+        relative_change = change / max(
+            velocity_norm, 1e-14
+        )
+
+        max_div = np.max(np.abs(div_after))
 
         print(
             f"Step {step}: "
-            f"relative velocity change = {relative_change:.6e}, "
-            f"max divergence = {max_divergence:.3e}"
+            f"relative change = {relative_change:.6e}, "
+            f"max divergence = {max_div:.3e}"
         )
 
         previous_u = u.copy()
         previous_v = v.copy()
 
+# Final diagnostics
+qin = np.sum(u[:, 0]) * grid.dy
+qout = np.sum(u[:, -1]) * grid.dy
+
+max_divergence = np.max(np.abs(div_after))
+
 print("\nSimulation finished.")
-print("Final maximum divergence:", max_divergence)
-print("Maximum horizontal velocity:", np.max(np.abs(u)))
-print("Maximum vertical velocity:", np.max(np.abs(v)))
-print("All velocities finite:",
-      np.all(np.isfinite(u)) and np.all(np.isfinite(v)))
+print(f"Inlet flux: {qin:.8f}")
+print(f"Outlet flux: {qout:.8f}")
+print(f"Flux difference: {abs(qin-qout):.8e}")
+print(f"Maximum divergence: {max_divergence:.8e}")
+print(f"Maximum horizontal velocity: {np.max(np.abs(u)):.6f}")
+print(f"Maximum vertical velocity: {np.max(np.abs(v)):.6f}")
+
+print(
+    "All velocities finite:",
+    np.all(np.isfinite(u)) and np.all(np.isfinite(v))
+)
 
 np.savez(
-    "results/cavity_10x10_dt0005.npz",
+    "results/channel_40x20_extrapolation.npz",
     u=u,
     v=v,
     p=p,
@@ -110,4 +137,4 @@ np.savez(
     steps=num_steps
 )
 
-print("Results saved to results/cavity_10x10_dt0005.npz")
+print("Results saved to results/channel_40x20_extrapolation.npz")
